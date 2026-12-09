@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>xxxxxxxxxxx</title>
+<meta name="description" content="xxxxxxxxxxx: xxxxxx xxxxxxxx xxxxx xxx xxxxxx xxxx xx xxxxx xxxxx xxxxxx">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="data/tables.js"></script>
+<script src="data/warp.js"></script>
+<script src="data/rl.js"></script>
+<script src="data/blender.js"></script>
+<script src="data/metricviz.js"></script>
+</head>
+<body>
+
+<nav id="nav">
+  <a class="brand" href="#top">xxxxxxxxxxx</a>
+  <div class="links"><a href="#video">Video</a><a href="#finding">Finding</a><a href="#consequences">Consequences</a><a href="#method">Method</a><a href="#results">Results</a><a href="#training">Training</a><a href="#bibtex">BibTeX</a></div>
+</nav>
+
+<header class="hero" id="top" data-hero="1">
+  <div class="bg" id="herobg"></div>
+  <div class="shade"></div>
+  <div class="content">
+    <h1>xxxxxxxxx<span>xx</span></h1>
+    <p class="sub">xxxxxx xxxxxxxx xxxxx xxx xxxxxx xxxx<br>xx xxxxx xxxxx xxxxxx</p>
+    <div class="authors">xxxxxxx xxxx<sup>1</sup> &nbsp;·&nbsp; xxxx xxxxx<sup>2*</sup> &nbsp;·&nbsp; xxxxxxx xx<sup>1</sup> &nbsp;·&nbsp; xxxxxxxxx xxxxxxxx<sup>1</sup></div>
+    <div class="affil"><sup>1</sup>xxx xxxxxxxxxx xx xxxxx &nbsp;&nbsp; <sup>2</sup>xxxxxxxx xxxxxxxxx xx xxxxxxxxxxx &nbsp;&nbsp; *xxxxxxxxxxxxx xxxxxx</div>
+    <div class="btns">
+      <a class="btn solid disabled" href="#">Paper (arXiv soon)</a>
+      <a class="btn" href="https://github.com/The-GUAN/WorldWalk3D" target="_blank" rel="noopener">Code (coming soon)</a>
+      <a class="btn" href="#video">Video</a>
+      <a class="btn" href="#bibtex">BibTeX</a>
+    </div>
+  </div>
+  <div class="scrollcue">SCROLL</div>
+</header>
+
+<main>
+
+<section id="video" class="alt">
+  <div class="wrap reveal">
+    <div class="label">Video</div>
+    <h2>How WorldWalk3D works</h2>
+    <video class="explainer" controls playsinline preload="metadata" poster="media/video/explainer_poster.jpg"><source src="media/video/explainer.mp4" type="video/mp4"></video>
+  </div>
+</section>
+
+<section id="tldr">
+  <div class="wrap reveal">
+    <div class="label">In one sentence</div>
+    <h2>Existing metrics check that frames agree, not that the 3D is correct.</h2>
+    <p class="lead">A camera that barely moves scores best under them, and camera metrics count part of a scene distortion as camera error. WorldWalk3D checks the geometry and the camera path against a real video instead.</p>
+    <div class="cards">
+      <div class="card"><div class="mini" id="c2"></div><div class="what">All six reference-free metrics score a real video higher when its camera travels less.</div></div>
+      <div class="card"><div class="mini" id="c1"></div><div class="what">ATE of a real video before and after an 8-px warp. The camera path is unchanged, yet it is worse than Uni3C.</div></div>
+      <div class="card"><div class="mini" id="c3"></div><div class="what">WorldWalk3D ranks the four evaluated models as humans do. No reference-free metric does.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="finding" class="alt">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="label">01 · Finding</div>
+      <h2>Warped geometry bends the camera path</h2>
+      <p class="lead">We warp the frames of real videos while holding their true camera paths fixed. The camera paths recovered from the warped videos bend in all 52 scenes.</p>
+    </div>
+    <div class="demo reveal" id="demoA">
+      <div class="demo-title">Try it · warp a real video</div>
+      <div class="stage warp">
+        <div class="s-top-l thumbs six" id="a-thumbs"></div>
+        <div class="s-top-r ctl wide"><span>Warp</span><div><input type="range" id="a-amp" min="0" max="6" step="1" value="4"><div class="ticks"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>8 px</span></div></div></div>
+        <div class="s-ctl-l chips"><div class="inl" id="a-region"></div><button class="chip on" id="a-grid">Show warp ×4</button></div>
+        <div class="s-ctl-r cells" id="a-est"></div>
+        <div class="s-media media"><video id="a-video" muted loop playsinline preload="none"></video><span class="tag" id="a-tag"></span></div>
+        <div class="s-plot"><div class="plot" id="a-plot"></div></div>
+        <div class="s-cap-l cap">The grid shows the warp, magnified 4×. Each frame alone still looks normal.</div>
+        <div class="s-cap-r cap">Recovered path, in step with the video. Solid: real video. Dashed: warped video, deviation ×2.</div>
+      </div>
+      <div class="row left-wide bars tall">
+        <div class="plot" id="a-bars"></div>
+        <div class="plot" id="a-curve"></div>
+      </div>
+      <div class="cap">Left: ATE of this video before the warp (<span style="color:#3b86c9">blue</span>) and after it (<span style="color:#3b86c9">blue, hatched</span>), next to the generated videos of the four models of Table 4 (<span style="color:#d98b4f">orange</span>, measured on 52 real scenes). Right: mean ATE over 52 real videos as the warp grows, for four pose estimators (paper, Table 3). Dashed: Uni3C.</div>
+    </div>
+    <div class="demo reveal" id="demoG">
+      <div class="demo-title">Try it · move the scene, keep the camera</div>
+      <div class="bar">
+        <div class="thumbs" id="g-thumbs"></div>
+        <div class="chips grow"><div class="inl" id="g-conds"></div><button class="chip on" id="g-hl">Show changes</button></div>
+      </div>
+      <div class="stage plain">
+        <div class="s-media media"><video id="g-video" muted loop playsinline preload="none"></video><span class="tag" id="g-tag"></span></div>
+        <div class="s-plot"><div class="plot" id="g-plot"></div></div>
+        <div class="s-cap-l cap">Rendered in Blender along one fixed camera path. Red: pixels that changed.</div>
+        <div class="s-cap-r cap">Recovered path, in step with the video. Solid: unchanged. Dashed: changed, deviation ×2.</div>
+      </div>
+      <div class="row left-wide bars">
+        <div class="plot" id="g-ate"></div>
+        <div class="plot" id="g-rte"></div>
+      </div>
+      <div class="cap"><span style="color:#d98b4f">Orange</span>: the generated videos of the four models of Table 4, measured on 52 real scenes. <span style="color:#3b86c9">Hatched</span>: this video, whose camera never left the path.</div>
+    </div>
+  </div>
+</section>
+
+<section id="consequences">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="label">02 · Consequences</div>
+      <h2>Camera metrics blame the camera. Reference-free metrics reward a camera that barely moves.</h2>
+      <p class="lead">Camera metrics blame the camera for part of the scene distortion. 3D-consistency metrics, which check whether frames agree, miss the distortion hidden in the camera path and even reward a camera that barely moves.</p>
+    </div>
+    <div class="demo reveal">
+      <div class="demo-title">ATE also counts 3D errors</div>
+      <div class="plot" id="b-ate" style="height:300px"></div>
+      <div class="cap">A real video whose frames are warped by 8&nbsp;px, with its camera path unchanged, gets a higher ATE than Uni3C (paper, Tables 3 and 4).</div>
+    </div>
+    <div class="demo reveal" id="demoB">
+      <div class="demo-title">Try it · let the camera travel less</div>
+      <div class="controls">
+        <div class="chips" id="b-scenes"></div>
+        <div class="ctl"><span>Travel</span><div><input type="range" id="b-s" min="0" max="6" step="1" value="4"><div class="ticks"><span>0.2×</span><span>0.4</span><span>0.6</span><span>0.8</span><span>1</span><span>1.2</span><span>1.4×</span></div></div></div>
+      </div>
+      <div class="row left-wide">
+        <div>
+          <div class="media"><video id="b-video" muted loop playsinline preload="none"></video><span class="tag" id="b-tag"></span></div>
+          <div class="cap">The same real scene, re-sampled from its original recording. Every camera step covers s× the original step; the scene does not change.</div>
+        </div>
+        <div><div class="plot" id="b-plot" style="height:360px"></div>
+          <div class="cap">Mean change of each metric over 52 real videos, relative to s = 1 (paper, Table 2). Positive = better; for metrics where lower is better, the sign is flipped.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="alt">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="label">03 · Method</div>
+      <h2>WorldWalk3D checks the geometry against a real video</h2>
+      <p class="lead">The model receives the first frame and the camera path of a real video of a static scene. WorldWalk3D compares the generated and real videos as point clouds on the surfaces visible in the first frame, and measures how far the recovered path drifts from the given one.</p>
+    </div>
+    <div class="demo reveal" id="mviz">
+      <div class="demo-title">Existing metrics and WorldWalk3D</div>
+      <div class="mv-panels"></div>
+      <button class="mv-more-btn" id="mv-more" type="button" aria-expanded="false" data-more="Show three more metrics: MVCS · MEt3R · WorldScore-3D" data-less="Show fewer metrics"><span>Show three more metrics: MVCS · MEt3R · WorldScore-3D</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 4.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="mv-say">
+        <p class="cap"><b>Six existing metrics, one generated video.</b> Each metric checks, in its own way, whether the frames of the generated video agree with each other. None of them looks at the real scene.</p>
+        <div class="mv-key"><span><i class="k-gen"></i>generated video</span><span><i class="k-bad"></i>what each metric measures</span><button class="mv-play" id="mv-play" aria-label="Pause"></button></div>
+      </div>
+      <div class="w3" id="ww3d">
+        <div class="w3-head"><b>WorldWalk3D</b><span>compares the generated video with the real video in 3D</span></div>
+        <div class="w3-stage">
+          <canvas></canvas>
+          <div class="w3-load">Loading the point cloud</div>
+          <div class="w3-cap"><div class="w3-n"></div><div class="w3-t"></div><div class="w3-k"></div></div>
+          <div class="w3-f0">frame 0</div>
+          <div class="w3-bar"><button class="w3-play" aria-label="Pause"></button><div class="w3-tl"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="demo reveal">
+      <div class="demo-title">Overview</div>
+      <img src="images/overview_eval.jpg?v=1205" alt="Overview of WorldWalk3D" style="width:100%;border-radius:10px;background:#fff">
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="label">04 · Results</div>
+      <h2>Only WorldWalk3D ranks the models like humans</h2>
+      <p class="lead">In a blind study, three annotators ranked the videos of four recent models. WorldWalk3D matches the mean human ranking of the four models, unlike the six reference-free metrics.</p>
+    </div>
+    <div class="demo reveal" id="demoD">
+      <div class="demo-title">Try it · pick a metric</div>
+      <div class="controls"><div class="chips" id="d-metrics"></div><div class="chips" id="d-n"></div></div>
+      <div class="row two">
+        <div id="d-slope"></div>
+        <div><div class="readout" id="d-readout"></div><div class="plot" id="d-bars" style="height:300px"></div></div>
+      </div>
+      <div class="cap">Left: models ordered by mean human rank and by the chosen metric; a crossing line means the metric disagrees with humans. Numbers from the paper (Table 4; five models: supplementary Table 16).</div>
+    </div>
+  </div>
+</section>
+
+<section id="training" class="alt">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="label">05 · Training</div>
+      <h2>Camera motion as a training signal</h2>
+      <p class="lead">We train SolarWM with reinforcement learning. The reward combines camera-path error and image-based shake suppression, and improves SolarWM's reference-based geometric fidelity.</p>
+    </div>
+    <div class="demo reveal" id="demoF">
+      <div class="demo-title">Try it · drag the divider</div>
+      <div class="controls"><div class="thumbs" id="f-thumbs"></div><div class="readout" id="f-readout"></div></div>
+      <div class="compare" id="f-compare">
+        <video class="under" id="f-before" muted loop playsinline preload="none"></video>
+        <video class="top" id="f-after" muted loop playsinline preload="none"></video>
+        <div class="bar" id="f-bar"></div>
+        <span class="tag tl">Before reinforcement learning</span><span class="tag red tr">After</span>
+      </div>
+      <div class="score" id="f-score"></div>
+      <div class="cap">Change (%) from SolarWM before reinforcement learning, for each reward (rows) and each WorldWalk3D measure (columns) (paper, Table 5). <span style="color:#3b86c9">Blue</span>: better. <span style="color:var(--accent)">Red</span>: worse.</div>
+    </div>
+    <div class="demo reveal" id="demoH">
+      <div class="demo-title">Camera following · six videos, one camera path</div>
+      <div class="controls"><div class="thumbs" id="h-thumbs"></div></div>
+      <div class="follow">
+        <video id="h-video" muted loop playsinline preload="none"></video>
+        <span class="tag real" style="--c:0;--r:0">Real video</span><span class="tag ours" style="--c:1;--r:0">Ours</span><span class="tag" style="--c:2;--r:0">Baseline (SolarWM)</span>
+        <span class="tag" style="--c:0;--r:1">Uni3C</span><span class="tag" style="--c:1;--r:1">LingBot-World-Fast</span><span class="tag" style="--c:2;--r:1">SANA-WM</span>
+      </div>
+      <div class="hbars" id="h-bars"></div>
+      <div class="cap">All six videos start from the same first frame, and the five generated ones are given the camera path of the real video. Ours: SolarWM after reinforcement learning with the reward on the camera motion. Baseline: SolarWM before it. Bars: errors of the five generated videos in this scene (lower is better). <i>e</i>: the mean distance between the generated and the given camera positions after scene alignment, divided by the length of the given path (paper, Eq.&nbsp;4). Orientation error: the mean angle between the generated and the given camera orientations (supplementary material).</div>
+    </div>
+  </div>
+</section>
+
+<section id="bibtex">
+  <div class="wrap reveal">
+    <div class="label">Citation</div>
+    <h2>BibTeX</h2>
+    <pre class="bib">BibTeX will appear here after the arXiv release.</pre>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Real scenes are from DL3DV-10K (CC BY-NC 4.0). Generated videos are produced by the models named in each panel.
+</footer>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script src="assets/main.js"></script>
+<script src="assets/metricviz.js"></script>
+<script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="assets/method3d.js"></script>
+</body>
+</html>

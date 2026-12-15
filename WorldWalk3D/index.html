@@ -19,7 +19,7 @@
 
 <nav id="nav">
   <a class="brand" href="#top">xxxxxxxxxxx</a>
-  <div class="links"><a href="#video">Video</a><a href="#finding">Finding</a><a href="#consequences">Consequences</a><a href="#method">Method</a><a href="#results">Results</a><a href="#training">Training</a><a href="#bibtex">BibTeX</a></div>
+  <div class="links"><a href="#video">Video</a><a href="#finding">Finding</a><a href="#why">Why</a><a href="#consequences">Consequences</a><a href="#method">Method</a><a href="#results">Results</a><a href="#training">Training</a><a href="#bibtex">BibTeX</a></div>
 </nav>
 
 <header class="hero" id="top" data-hero="1">
@@ -37,31 +37,14 @@
       <a class="btn" href="#bibtex">BibTeX</a>
     </div>
   </div>
+  <button class="vthumb" id="video" type="button" aria-label="Play the video: How xxxxxxxxxxx works">
+    <span class="vt-img"><img src="media/video/explainer_poster.jpg" alt=""><i></i></span>
+    <span class="vt-txt"><b>How xxxxxxxxxxx works</b><span>Video · 1:12</span></span>
+  </button>
   <div class="scrollcue">SCROLL</div>
 </header>
 
 <main>
-
-<section id="video" class="alt">
-  <div class="wrap reveal">
-    <div class="label">Video</div>
-    <h2>How WorldWalk3D works</h2>
-    <video class="explainer" controls playsinline preload="metadata" poster="media/video/explainer_poster.jpg"><source src="media/video/explainer.mp4" type="video/mp4"></video>
-  </div>
-</section>
-
-<section id="tldr">
-  <div class="wrap reveal">
-    <div class="label">In one sentence</div>
-    <h2>Existing metrics check that frames agree, not that the 3D is correct.</h2>
-    <p class="lead">A camera that barely moves scores best under them, and camera metrics count part of a scene distortion as camera error. WorldWalk3D checks the geometry and the camera path against a real video instead.</p>
-    <div class="cards">
-      <div class="card"><div class="mini" id="c2"></div><div class="what">All six reference-free metrics score a real video higher when its camera travels less.</div></div>
-      <div class="card"><div class="mini" id="c1"></div><div class="what">ATE of a real video before and after an 8-px warp. The camera path is unchanged, yet it is worse than Uni3C.</div></div>
-      <div class="card"><div class="mini" id="c3"></div><div class="what">WorldWalk3D ranks the four evaluated models as humans do. No reference-free metric does.</div></div>
-    </div>
-  </div>
-</section>
 
 <section id="finding" class="alt">
   <div class="wrap">
@@ -109,10 +92,38 @@
   </div>
 </section>
 
-<section id="consequences">
+<section id="why">
   <div class="wrap">
     <div class="reveal">
-      <div class="label">02 · Consequences</div>
+      <div class="label">02 · Why</div>
+      <h2>Pose estimators absorb part of a 3D inconsistency into the camera path</h2>
+      <p class="lead">A pose estimator for static scenes explains a video with one scene and one camera per frame. To first order, its least-squares fit splits the displacement <b class="mth"><i>δ</i></b> of the generated video from the real scene under the given path into three parts.</p>
+    </div>
+    <div class="demo reveal" id="split">
+      <div class="split-top">
+        <div class="demo-title">How 3D inconsistency enters the camera path</div>
+        <div class="split-key">
+          <span><i data-k="cam"></i>cameras on the given path</span>
+          <span><i data-k="rec"></i>recovered path</span>
+          <span><i data-k="obj"></i>object</span>
+          <span><i data-k="obs"></i>where one frame shows the object</span>
+        </div>
+      </div>
+      <div class="split-fig" id="why-fig" role="group" aria-label="delta equals J xi times Delta xi, plus J m times Delta m, plus eta">
+        <figure class="lhs"><div class="m"><b><i>δ</i></b></div><div class="n">displacement</div><div class="pic"></div><figcaption>Take a 3D inconsistency: an object that shifts in some frames but not in others.</figcaption></figure>
+        <figure class="cam"><div class="m"><span class="op">=</span><b>J</b><sub><b><i>ξ</i></b></sub>Δ<b><i>ξ</i></b></div><div class="n">camera</div><div class="pic"></div><figcaption>What moving the cameras can explain. This part enters the camera path.</figcaption></figure>
+        <figure class="scn"><div class="m"><span class="op">+</span><b>J</b><sub><b>m</b></sub>Δ<b>m</b></div><div class="n">scene</div><div class="pic"></div><figcaption>What changing the static scene can explain.</figcaption></figure>
+        <figure class="res"><div class="m"><span class="op">+</span><b><i>η</i></b></div><div class="n">residual</div><div class="pic"></div><figcaption>What neither can.</figcaption></figure>
+      </div>
+      <p class="why-say">A camera metric compares the recovered path with the given path, so it reads the camera part and counts it as a camera error.</p>
+    </div>
+  </div>
+</section>
+
+<section id="consequences" class="alt">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="label">03 · Consequences</div>
       <h2>Camera metrics blame the camera. Reference-free metrics reward a camera that barely moves.</h2>
       <p class="lead">Camera metrics blame the camera for part of the scene distortion. 3D-consistency metrics, which check whether frames agree, miss the distortion hidden in the camera path and even reward a camera that barely moves.</p>
     </div>
@@ -139,10 +150,10 @@
   </div>
 </section>
 
-<section id="method" class="alt">
+<section id="method">
   <div class="wrap">
     <div class="reveal">
-      <div class="label">03 · Method</div>
+      <div class="label">04 · Method</div>
       <h2>WorldWalk3D checks the geometry against a real video</h2>
       <p class="lead">The model receives the first frame and the camera path of a real video of a static scene. WorldWalk3D compares the generated and real videos as point clouds on the surfaces visible in the first frame, and measures how far the recovered path drifts from the given one.</p>
     </div>
@@ -172,10 +183,10 @@
   </div>
 </section>
 
-<section id="results">
+<section id="results" class="alt">
   <div class="wrap">
     <div class="reveal">
-      <div class="label">04 · Results</div>
+      <div class="label">05 · Results</div>
       <h2>Only WorldWalk3D ranks the models like humans</h2>
       <p class="lead">In a blind study, three annotators ranked the videos of four recent models. WorldWalk3D matches the mean human ranking of the four models, unlike the six reference-free metrics.</p>
     </div>
@@ -191,10 +202,10 @@
   </div>
 </section>
 
-<section id="training" class="alt">
+<section id="training">
   <div class="wrap">
     <div class="reveal">
-      <div class="label">05 · Training</div>
+      <div class="label">06 · Training</div>
       <h2>Camera motion as a training signal</h2>
       <p class="lead">We train SolarWM with reinforcement learning. The reward combines camera-path error and image-based shake suppression, and improves SolarWM's reference-based geometric fidelity.</p>
     </div>
@@ -224,7 +235,7 @@
   </div>
 </section>
 
-<section id="bibtex">
+<section id="bibtex" class="alt">
   <div class="wrap reveal">
     <div class="label">Citation</div>
     <h2>BibTeX</h2>
@@ -233,6 +244,13 @@
 </section>
 
 </main>
+
+<div class="vmodal" id="vmodal" hidden>
+  <div class="vm-box" role="dialog" aria-modal="true" aria-label="How WorldWalk3D works">
+    <button class="vm-close" type="button" aria-label="Close">&times;</button>
+    <video class="explainer" id="explainer" controls playsinline preload="none" poster="media/video/explainer_poster.jpg"><source src="media/video/explainer.mp4" type="video/mp4"></video>
+  </div>
+</div>
 
 <footer>
   Real scenes are from DL3DV-10K (CC BY-NC 4.0). Generated videos are produced by the models named in each panel.

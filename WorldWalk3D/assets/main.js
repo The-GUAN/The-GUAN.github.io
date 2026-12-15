@@ -19,6 +19,55 @@
     bg.id = "herobg"; hero.replaceChild(bg, old); hero.dataset.v = "4";
   })();
 
+  (() => {
+    const modal = $("#vmodal"), v = $("#explainer"); if (!modal || !v) return;
+    const open = e => { if (e) e.preventDefault(); modal.hidden = false; document.body.classList.add("modal-open"); v.play().catch(() => {}); };
+    const close = () => { v.pause(); modal.hidden = true; document.body.classList.remove("modal-open"); };
+    document.querySelectorAll("#video, a[href='#video']").forEach(a => a.addEventListener("click", open));
+    modal.addEventListener("click", e => { if (e.target === modal || e.target.closest(".vm-close")) close(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) close(); });
+    window.VMODAL = { open, close };
+  })();
+
+  (() => {
+    const box = $("#why-fig"); if (!box) return;
+    const NS = "http://www.w3.org/2000/svg", CAM = "#5ca8e6", BLUE = "#3b86c9", INK = "#111316", RED = "#e0463a", GRAY = "#9aa0a6", GHOST = "#aab0b9";
+    const mk = (par, tag, at) => { const e = document.createElementNS(NS, tag); for (const a in at) e.setAttribute(a, at[a]); par.appendChild(e); return e; };
+    const PTH = [[34, 174], [42, 161], [64, 128], [98, 86], [109, 73]], C = [PTH[1], PTH[2], PTH[3]], OFF = [-30, -24];
+    const A = [128, 37], B = [202, 37], A2 = [158, 37], B4 = [154, 37], YA = 13, SZ = 20;
+    const curve = P => { const out = []; for (let i = 0; i < P.length - 1; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], e = P[Math.min(P.length - 1, i + 2)];
+      for (let j = i ? 1 : 0; j <= 12; j++) { const t = j / 12, t2 = t * t, t3 = t2 * t; out.push([0, 1].map(d => 0.5 * (2 * b[d] + (c[d] - a[d]) * t + (2 * a[d] - 5 * b[d] + 4 * c[d] - e[d]) * t2 + (3 * b[d] - a[d] - 3 * c[d] + e[d]) * t3))); } } return out; };
+    const dOf = Q => "M" + Q.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join("L");
+    const TRUE = curve(PTH), BENT = TRUE.map((q, i) => { const w = i <= 24 ? 0 : i >= 36 ? 1 : (1 - Math.cos(Math.PI * (i - 24) / 12)) / 2; return [q[0] + OFF[0] * w, q[1] + OFF[1] * w]; });
+    const F = C[2], C2 = [F[0] + OFF[0], F[1] + OFF[1]];
+    const tri = (svg, p, to, hollow) => mk(svg, "path", { d: "M-6 -7.5L10 0L-6 7.5Z", transform: `translate(${p[0]} ${p[1]}) rotate(${(Math.atan2(to[1] - p[1], to[0] - p[0]) * 180 / Math.PI).toFixed(1)})`,
+      fill: hollow ? "#fff" : CAM, stroke: CAM, "stroke-width": 2.4, "stroke-linejoin": "round" });
+    const sq = (svg, p, at) => mk(svg, "rect", Object.assign({ x: p[0] - SZ / 2, y: p[1] - SZ / 2, width: SZ, height: SZ, rx: 3.5 }, at));
+    const obj = (svg, p) => sq(svg, p, { fill: INK }), seen = (svg, p) => sq(svg, p, { fill: "#fff", stroke: RED, "stroke-width": 2.6 });
+    const arrow = (svg, a, b, col) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, x = b[0] - ux * 9, y = b[1] - uy * 9;
+      mk(svg, "line", { x1: a[0].toFixed(1), y1: a[1].toFixed(1), x2: (x + ux).toFixed(1), y2: (y + uy).toFixed(1), stroke: col, "stroke-width": 3.2, "stroke-linecap": "round" });
+      mk(svg, "path", { d: `M${b[0].toFixed(1)} ${b[1].toFixed(1)}L${(x - uy * 5).toFixed(1)} ${(y + ux * 5).toFixed(1)}L${(x + uy * 5).toFixed(1)} ${(y - ux * 5).toFixed(1)}Z`, fill: col, stroke: col, "stroke-width": 1.2, "stroke-linejoin": "round" }); };
+    const above = (svg, a, b, col) => arrow(svg, [a[0], YA], [b[0], YA], col);
+    const sight = (svg, a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+      mk(svg, "line", { x1: (a[0] + ux * 17).toFixed(1), y1: (a[1] + uy * 17).toFixed(1), x2: (b[0] - ux * 16).toFixed(1), y2: (b[1] - uy * 16).toFixed(1), stroke: RED, "stroke-width": 1.7, "stroke-dasharray": "4.5 4.5", "stroke-linecap": "round" }); };
+    const given = svg => mk(svg, "path", { d: dOf(TRUE), fill: "none", stroke: CAM, "stroke-width": 3.4, "stroke-linecap": "round", "stroke-linejoin": "round" });
+    const DRAW = [
+      svg => { given(svg); sight(svg, F, B); C.forEach(p => tri(svg, p, A)); obj(svg, A); seen(svg, B); above(svg, A, B, RED); },
+      svg => { mk(svg, "path", { d: dOf(BENT) + "L" + TRUE.slice().reverse().map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join("L") + "Z", fill: "rgba(92,168,230,.22)" }); given(svg);
+        mk(svg, "path", { d: dOf(BENT), fill: "none", stroke: CAM, "stroke-width": 3.4, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": "5.5 5" });
+        tri(svg, C[0], A); tri(svg, C[1], A); tri(svg, C2, A, true); obj(svg, A);
+        const L = Math.hypot(OFF[0], OFF[1]), u = [OFF[0] / L, OFF[1] / L]; arrow(svg, [F[0] + u[0] * 3, F[1] + u[1] * 3], [C2[0] - u[0] * 10, C2[1] - u[1] * 10], BLUE); },
+      svg => { given(svg); C.forEach(p => tri(svg, p, A)); sq(svg, A, { fill: "none", stroke: GHOST, "stroke-width": 2, "stroke-dasharray": "2.6 3.2" }); obj(svg, A2); above(svg, A, A2, INK); },
+      svg => { given(svg); sight(svg, F, B4); C.forEach(p => tri(svg, p, A)); obj(svg, A); seen(svg, B4); above(svg, A, B4, GRAY); }];
+    box.querySelectorAll(".pic").forEach((pic, k) => { const svg = mk(pic, "svg", { viewBox: "0 0 240 180", "aria-hidden": "true" }); DRAW[k](svg); });
+    const KEY = {
+      cam: svg => { mk(svg, "line", { x1: 2, y1: 7, x2: 34, y2: 7, stroke: CAM, "stroke-width": 3, "stroke-linecap": "round" }); mk(svg, "path", { d: "M12.5 1.5L24.5 7L12.5 12.5Z", fill: CAM, stroke: CAM, "stroke-width": 1.6, "stroke-linejoin": "round" }); },
+      rec: svg => { mk(svg, "line", { x1: 2, y1: 7, x2: 34, y2: 7, stroke: CAM, "stroke-width": 3, "stroke-linecap": "round", "stroke-dasharray": "6 5" }); mk(svg, "path", { d: "M12.5 1.5L24.5 7L12.5 12.5Z", fill: "#fff", stroke: CAM, "stroke-width": 2, "stroke-linejoin": "round" }); },
+      obj: svg => mk(svg, "rect", { x: 1, y: 1, width: 12, height: 12, rx: 2.5, fill: INK }),
+      obs: svg => mk(svg, "rect", { x: 1.5, y: 1.5, width: 11, height: 11, rx: 2.5, fill: "#fff", stroke: RED, "stroke-width": 2 }) };
+    document.querySelectorAll("#split .split-key i").forEach(i => { const k = i.dataset.k, wide = k === "cam" || k === "rec"; KEY[k](mk(i, "svg", { viewBox: wide ? "0 0 36 14" : "0 0 14 14", width: wide ? 36 : 14, height: 14, "aria-hidden": "true" })); });
+  })();
+
   const nav = $("#nav");
   const onScroll = () => nav.classList.toggle("solid", window.scrollY > window.innerHeight * 0.75);
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
@@ -42,24 +91,6 @@
   }
 
   const T = WW.tables;
-
-  if (T) {
-    const W = 300, H = 96, svg = (inner) => `<svg viewBox="0 0 ${W} ${H + 18}" role="img">${inner}</svg>`, tx = (x, y, s, o = "") => `<text x="${x}" y="${y}" font-size="11.5" fill="${C.ink3}" ${o}>${s}</text>`;
-    const S = T.travel.s, rf = T.travel.rows.filter(r => !/ours/.test(r.metric)), X = v => 14 + (v - S[0]) / (S[S.length - 1] - S[0]) * (W - 28), Y = v => H / 2 - v * (H / 2 - 12);
-    $("#c2").innerHTML = svg(`<line x1="14" x2="${W - 14}" y1="${H / 2}" y2="${H / 2}" stroke="#d7dce1" stroke-dasharray="3 4"/>`
-      + rf.map(r => { const sg = /↓/.test(r.metric) ? -1 : 1, v = S.map(x => (x === 1 ? 0 : sg * r.change[String(x)])), m = Math.max(...v.map(Math.abs));
-          return `<polyline fill="none" stroke="#7f8a96" stroke-width="2" stroke-linejoin="round" opacity=".75" points="${S.map((x, i) => X(x).toFixed(1) + "," + Y(v[i] / m).toFixed(1)).join(" ")}"/>`; }).join("")
-      + tx(14, H + 14, `camera travels ${S[0]}×`) + tx(W - 14, H + 14, `${S[S.length - 1]}×`, 'text-anchor="end"') + tx(W - 14, 12, "score ↑ better", 'text-anchor="end"'));
-    const ia0 = T.human4.columns.findIndex(c => c.startsWith("ATE")), uni = T.human4.models.find(m => m.name === "Uni3C").values[ia0], real = T.warp.ate.find(r => r.estimator === "VGGT").ate["0"], w8 = T.warp32["8"], mx = Math.max(uni, real, w8);
-    const bar = (y, v, col, name) => `<text x="0" y="${y + 13}" font-size="12.5" fill="${C.ink2}">${name}</text><rect x="104" y="${y}" width="${(v / mx * 150).toFixed(1)}" height="17" rx="4" fill="${col}"/><text x="${(104 + v / mx * 150 + 7).toFixed(1)}" y="${y + 13}" font-size="12.5" fill="${C.ink2}">${fmt(v)}</text>`;
-    const HW = `<defs><pattern id="hw" width="6.5" height="6.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6.5" height="6.5" fill="${C.real}"/><rect width="2.3" height="6.5" fill="#fff" opacity=".85"/></pattern></defs>`;
-    $("#c1").innerHTML = svg(HW + bar(10, real, C.real, "Real video") + bar(44, w8, "url(#hw)", "Warped by 8 px") + bar(78, uni, C.gen, "Uni3C"));
-    const hi = T.human4.columns.indexOf("Human↓"), ms = T.human4.models.slice().sort((p, q) => p.values[hi] - q.values[hi]), SH = ["#1d4f6b", "#3b86ad", "#7cc0de", "#b9dfee"], YS = [16, 40, 64, 88];
-    const slope = (x0, key, name, hot) => { const ci = T.human4.columns.indexOf(key);
-      return ms.map((m, i) => `<line x1="${x0}" y1="${YS[i]}" x2="${x0 + 74}" y2="${YS[m.ranks[ci] - 1]}" stroke="${SH[i]}" stroke-width="4" stroke-linecap="round"/><circle cx="${x0}" cy="${YS[i]}" r="5.5" fill="${SH[i]}"/><circle cx="${x0 + 74}" cy="${YS[m.ranks[ci] - 1]}" r="5.5" fill="${SH[i]}"/>`).join("")
-        + `<text x="${x0 + 37}" y="${H + 14}" font-size="11.5" text-anchor="middle" fill="${hot ? C.ours : C.ink3}" font-weight="${hot ? 700 : 500}">${name}</text>`; };
-    $("#c3").innerHTML = svg(tx(0, 56, "humans") + slope(58, "MEt3R↓", "MEt3R") + slope(196, "F@0.5%↑", "WorldWalk3D", 1));
-  }
 
 
   const REAL = C.real, GEN = C.gen;
